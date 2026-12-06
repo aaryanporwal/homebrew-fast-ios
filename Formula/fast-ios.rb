@@ -1,28 +1,29 @@
+# fast-ios: builds the command and the menu-bar app from source with cargo.
 class FastIos < Formula
   desc "Light iOS simulators: one switch, and a simulator pool for agents"
   homepage "https://github.com/aaryanporwal/fast-ios"
-  url "https://github.com/aaryanporwal/fast-ios/archive/refs/tags/v0.4.1.tar.gz"
-  sha256 "913287e18f0818abc26690955bf9a1d615200351050df1f0a56f4e2999eb3643"
+  url "https://github.com/aaryanporwal/fast-ios/archive/refs/tags/v1.0.1.tar.gz"
+  sha256 "de7fc5306251aa73a7cfff03b6ac28afc554be415c7c0d65e0af8754928de8dc"
   license "MIT"
   head "https://github.com/aaryanporwal/fast-ios.git", branch: "main"
 
-  # Swift 6.3 is the minimum (Package.swift); Xcode 26.6 is the oldest CI proves.
-  depends_on xcode: ["26.6", :build]
+  # The menu-bar app (GPUI) needs Rust 1.100 or newer, and its build compiles
+  # Metal shaders with `xcrun metal`, which comes with full Xcode only.
+  depends_on "rust" => :build
+  depends_on xcode: :build
   depends_on macos: :sequoia
 
   def install
-    # Homebrew's build sandbox cannot nest SwiftPM's own sandbox.
-    system "swift", "build", "--disable-sandbox", "-c", "release"
-    bin_path = Utils.safe_popen_read("swift", "build", "--disable-sandbox", "-c", "release", "--show-bin-path").chomp
+    # Both products in one cargo run, for this Mac's architecture only.
+    system "cargo", "build", "--release", "--locked", "-p", "fios-cli", "-p", "fios-bar"
 
-    # Menu-bar app: the same layout as scripts/bundle-app.sh, for this Mac's
-    # architecture only. Copy the tool into it before bin.install, which moves
-    # the file.
+    # Menu-bar app: the same layout as `cargo xtask bundle` (xtask/src/bundle.rs).
+    # Copy the command into it before bin.install, which moves the file.
     app = prefix/"fast-ios.app/Contents"
     (app/"MacOS").mkpath
     (app/"Resources").mkpath
-    cp "#{bin_path}/FastIOSBar", app/"MacOS/FastIOSBar"
-    cp "#{bin_path}/fast-ios", app/"MacOS/fast-ios"
+    cp "target/release/FastIOSBar", app/"MacOS/FastIOSBar"
+    cp "target/release/fast-ios", app/"MacOS/fast-ios"
     cp %w[packaging/app/AppIcon.icns packaging/app/MenuBarIcon.png packaging/app/MenuBarIcon@2x.png
           THIRD_PARTY_NOTICES.md THIRD_PARTY_SIMSLIM_LICENSE LICENSE], app/"Resources"
     (app/"Info.plist").write <<~PLIST
@@ -50,22 +51,28 @@ class FastIos < Formula
     system "codesign", "--force", "--sign", "-", app/"MacOS/fast-ios"
     system "codesign", "--force", "--sign", "-", prefix/"fast-ios.app"
 
-    bin.install "#{bin_path}/fast-ios"
+    bin.install "target/release/fast-ios"
   end
 
+  # Homebrew cannot put an app in /Applications or open it, so a formula's
+  # app stays in its prefix until the user opens it. Say so first and give
+  # the one command; `fast-ios` repeats it while the app is not running.
   def caveats
     <<~EOS
-      The menu-bar app is installed at:
-        #{opt_prefix}/fast-ios.app
-      Open it with:
+      The menu-bar app is NOT in your Applications folder and is not open yet.
+      Open it once (it then offers to open at login):
         open #{opt_prefix}/fast-ios.app
-      To keep it in Launchpad and Spotlight, link it into Applications:
-        ln -sf #{opt_prefix}/fast-ios.app ~/Applications/fast-ios.app
+
+      To find it in Spotlight and Launchpad, add an alias to Applications
+      (it points at the opt path, so it survives `brew upgrade`):
+        osascript -e 'tell application "Finder" to make alias file to POSIX file "#{opt_prefix}/fast-ios.app" at POSIX file "/Applications"'
     EOS
   end
 
   test do
+    assert_match "fast-ios #{version}", shell_output("#{bin}/fast-ios --version")
     assert_match "light iOS simulators", shell_output("#{bin}/fast-ios help")
     assert_match "Off means:", shell_output("#{bin}/fast-ios catalog")
+    assert_path_exists prefix/"fast-ios.app/Contents/MacOS/FastIOSBar"
   end
 end
