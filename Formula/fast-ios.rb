@@ -2,9 +2,9 @@
 class FastIos < Formula
   desc "Light iOS simulators: one switch, and a simulator pool for agents"
   homepage "https://github.com/aaryanporwal/fast-ios"
-  url "https://github.com/aaryanporwal/fast-ios/archive/refs/tags/v1.0.1.tar.gz"
-  sha256 "de7fc5306251aa73a7cfff03b6ac28afc554be415c7c0d65e0af8754928de8dc"
-  license "MIT"
+  url "https://github.com/aaryanporwal/fast-ios/archive/refs/tags/v1.0.2.tar.gz"
+  sha256 "ca4a12593055845100cad7ebd5f0d73c3426082c25d93bc5f9c13d741cfe0062"
+  license "PolyForm-Noncommercial-1.0.0"
   head "https://github.com/aaryanporwal/fast-ios.git", branch: "main"
 
   # The menu-bar app (GPUI) needs Rust 1.100 or newer, and its build compiles
@@ -44,7 +44,7 @@ class FastIos < Formula
         <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
         <key>LSMinimumSystemVersion</key><string>15.0</string>
         <key>LSUIElement</key><true/>
-        <key>NSHumanReadableCopyright</key><string>MIT licence. Tiger from page-mascot by Kamran Ahmed (MIT).</string>
+        <key>NSHumanReadableCopyright</key><string>Copyright Aaryan Porwal. PolyForm Noncommercial 1.0.0. Tiger from page-mascot by Kamran Ahmed (MIT).</string>
       </dict>
       </plist>
     PLIST
@@ -66,6 +66,9 @@ class FastIos < Formula
       To find it in Spotlight and Launchpad, add an alias to Applications
       (it points at the opt path, so it survives `brew upgrade`):
         osascript -e 'tell application "Finder" to make alias file to POSIX file "#{opt_prefix}/fast-ios.app" at POSIX file "/Applications"'
+
+      Like it? Star https://github.com/aaryanporwal/fast-ios
+      or sponsor https://github.com/sponsors/aaryanporwal
     EOS
   end
 
