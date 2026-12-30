@@ -2,8 +2,8 @@
 class FastIos < Formula
   desc "Light iOS simulators: one switch, and a simulator pool for agents"
   homepage "https://github.com/aaryanporwal/fast-ios"
-  url "https://github.com/aaryanporwal/fast-ios/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "ae3291fdb911d60b79b09dad6f4100fdf823c20ce2a502319faa660984e2cd78"
+  url "https://github.com/aaryanporwal/fast-ios/archive/refs/tags/v1.3.0.tar.gz"
+  sha256 "935707f9099cd0cd64a7f4430052946b5cda6a6c47ab2514c90b3e2c7948350f"
   license "PolyForm-Noncommercial-1.0.0"
   head "https://github.com/aaryanporwal/fast-ios.git", branch: "main"
 
